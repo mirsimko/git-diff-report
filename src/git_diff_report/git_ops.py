@@ -77,7 +77,7 @@ def _commit_record(
     context_lines: int,
     max_rendered_lines_per_file: int,
 ) -> CommitRecord:
-    stat = _git(repo.path, "show", "--stat", "--oneline", "--find-renames", "--no-renames", "--format=", sha).stdout.strip()
+    stat = _git(repo.path, "show", "--stat", "--oneline", "--find-renames", "--no-renames", "--format=", sha).stdout.strip("\n")
     changes = _file_changes(repo.path, sha, context_lines, max_rendered_lines_per_file)
     score, reason = _score_commit(changes)
     return CommitRecord(
