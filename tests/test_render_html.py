@@ -1,0 +1,92 @@
+from pathlib import Path
+
+from git_diff_report.llm_packet import AppliedOrder
+from git_diff_report.model import CommitRecord, DiffSnippet, FileChange, RepoSpec, Report
+from git_diff_report.render_html import render_report_html
+
+
+def _report(tmp_path: Path) -> Report:
+    repo = RepoSpec("Repo", tmp_path)
+    snippet = DiffSnippet(
+        id="snippet:abc:file_py:0",
+        commit_sha="abc",
+        file_id="file_py",
+        file_path="file.py",
+        hunk_header="@@ -1 +1 @@",
+        old_start=1,
+        old_count=1,
+        new_start=1,
+        new_count=1,
+        old_rows=(),
+        new_rows=(),
+        old_excerpt="<script>old</script>",
+        new_excerpt="print('new')",
+        deterministic_score=80,
+        deterministic_reason="source code",
+    )
+    file_change = FileChange(
+        id="file_py",
+        status="M",
+        old_path="file.py",
+        new_path="file.py",
+        old_lines=("<script>old</script>",),
+        new_lines=("print('new')",),
+        binary=False,
+        snippets=(snippet,),
+        omitted_reason=None,
+    )
+    commit = CommitRecord(
+        id="commit:abc",
+        repo=repo,
+        sha="abc",
+        short_sha="abc",
+        author_name="A",
+        author_email="a@example.test",
+        authored_date="2026-05-14T00:00:00+09:00",
+        refs=("origin/main",),
+        subject="Change file",
+        stat="1 file changed",
+        file_changes=(file_change,),
+        deterministic_rank=1,
+        deterministic_score=80,
+        deterministic_reason="source code",
+        context_only=False,
+    )
+    return Report(
+        title="Report",
+        generated_at="2026-05-14T00:00:00+09:00",
+        since="2026-05-11",
+        until=None,
+        repos=(repo,),
+        fetch_results=(),
+        included_commits=(commit,),
+        context_commits=(),
+        excluded_summary=(),
+        author_filters=(),
+    )
+
+
+def test_html_is_self_contained_and_escapes_source(tmp_path: Path) -> None:
+    html = render_report_html(_report(tmp_path), commentary_template=True, applied_order=None)
+
+    assert "https://" not in html
+    assert "<col class=\"lncol\">" in html
+    assert "<span" in html
+    assert "&lt;script&gt;old&lt;/script&gt;" in html
+    assert "<script>old</script>" not in html
+    assert "<section id=\"overall-commentary\">" in html
+
+
+def test_applied_commentary_is_inserted_by_id(tmp_path: Path) -> None:
+    order = AppliedOrder(
+        overall_summary_html="<p>Summary</p>",
+        commit_commentary={"commit:abc": "<ul><li>Commit note</li></ul>"},
+        snippet_commentary={"snippet:abc:file_py:0": "<p>Snippet note</p>"},
+    )
+
+    html = render_report_html(_report(tmp_path), commentary_template=False, applied_order=order)
+
+    assert "<p>Summary</p>" in html
+    assert "<ul><li>Commit note</li></ul>" in html
+    assert "<p>Snippet note</p>" in html
+    assert "LLM-applied order" in html

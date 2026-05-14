@@ -1,0 +1,27 @@
+[project]
+name = "git-diff-report"
+version = "0.1.0"
+description = "Generate self-contained HTML reports for Git diffs across multiple repositories"
+readme = "README.md"
+authors = [
+    { name = "Miroslav Simko", email = "ms@iolabs.ch" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "click>=8.1",
+    "pygments>=2.20",
+    "tomli>=2.0; python_version < '3.11'",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-subprocess>=1.5",
+]
+
+[project.scripts]
+git-diff-report = "git_diff_report.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.10.4,<0.11.0"]
+build-backend = "uv_build"
