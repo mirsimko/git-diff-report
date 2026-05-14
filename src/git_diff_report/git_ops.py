@@ -123,7 +123,7 @@ def _file_changes(repo: Path, sha: str, context_lines: int, max_rendered_lines_p
 
 
 def _rank_commits(commits: list[CommitRecord]) -> list[CommitRecord]:
-    ordered = sorted(commits, key=lambda commit: (-commit.deterministic_score, commit.authored_date, commit.sha))
+    ordered = sorted(commits, key=lambda commit: -commit.deterministic_score)
     return [replace(commit, deterministic_rank=index) for index, commit in enumerate(ordered, start=1)]
 
 
