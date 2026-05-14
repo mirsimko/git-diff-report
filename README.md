@@ -11,6 +11,8 @@ uv run --extra dev pytest
 
 ## Basic Usage
 
+HTML output is split across files: `--output /tmp/report.html` writes a lightweight index page, and commit-level diff pages are written under `/tmp/report_files/`.
+
 ```bash
 uv run --extra dev git-diff-report render \
   --repo /path/to/repo \

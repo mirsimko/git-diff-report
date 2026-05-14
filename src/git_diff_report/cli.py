@@ -9,7 +9,7 @@ from .config import load_config, merge_options
 from .git_ops import collect_repo_commits, fetch_repo
 from .llm_packet import apply_order_to_report, load_order, write_llm_packet
 from .model import FetchResult, Report
-from .render_html import render_report_html
+from .render_html import write_report_html
 
 
 @click.group()
@@ -116,4 +116,4 @@ def render(
     if apply_order:
         report = apply_order_to_report(report, apply_order)
         applied = load_order(apply_order)
-    output.write_text(render_report_html(report, commentary_template=commentary_template, applied_order=applied), encoding="utf-8")
+    write_report_html(report, output, commentary_template=commentary_template, applied_order=applied)

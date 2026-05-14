@@ -16,7 +16,7 @@ Use this skill when the user asks for a report of local Git changes across one o
 5. Rank every snippet within each commit. Do not drop snippets.
 6. Write `report.order.json` with `overall_summary_html`, `commit_order`, `commit_commentary`, `snippet_order`, and `snippet_commentary`.
 7. Re-run the CLI with `--apply-order report.order.json`.
-8. Inspect the HTML for fetch warnings, self-contained CSS, Pygments spans, narrow line-number columns, and inserted commentary.
+8. Inspect the generated index HTML plus the sibling `<output-stem>_files/` commit pages for fetch warnings, self-contained CSS, Pygments spans, narrow line-number columns, working links, and inserted commentary.
 
 ## Commands
 
@@ -36,6 +36,8 @@ uv run --extra dev git-diff-report render \
   --output /tmp/report.html \
   --apply-order /tmp/report.order.json
 ```
+
+The output path is the lightweight index. Commit-level diff pages are generated next to it in `/tmp/report_files/`.
 
 ## Ranking Rules
 

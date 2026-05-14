@@ -2,7 +2,7 @@ from pathlib import Path
 
 from git_diff_report.llm_packet import AppliedOrder
 from git_diff_report.model import CommitRecord, DiffRow, DiffSnippet, FileChange, RepoSpec, Report
-from git_diff_report.render_html import render_report_html
+from git_diff_report.render_html import render_report_html, write_report_html
 
 
 def _report(tmp_path: Path) -> Report:
@@ -118,3 +118,20 @@ def test_diff_rows_do_not_render_extra_blank_lines(tmp_path: Path) -> None:
     assert "value = 2\n</td>" not in html
     assert "<td class=\"code delete\"><span" in html
     assert "<td class=\"code insert\"><span" in html
+
+
+def test_writer_creates_click_through_commit_pages(tmp_path: Path) -> None:
+    output = tmp_path / "report.html"
+
+    write_report_html(_report(tmp_path), output, commentary_template=True, applied_order=None)
+
+    index = output.read_text(encoding="utf-8")
+    pages = sorted((tmp_path / "report_files").glob("*.html"))
+    assert len(pages) == 1
+    detail = pages[0].read_text(encoding="utf-8")
+
+    assert "report_files/commit-001-repo-abc.html" in index
+    assert "<table class=\"sdiff\">" not in index
+    assert "<table class=\"sdiff\">" in detail
+    assert "Back to report index" in detail
+    assert "../report.html" in detail
