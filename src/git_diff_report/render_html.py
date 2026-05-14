@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import html
 from pathlib import Path
+from typing import Protocol
 
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
@@ -10,6 +11,13 @@ from pygments.util import ClassNotFound
 
 from .llm_packet import AppliedOrder
 from .model import CommitRecord, DiffSnippet, Report
+
+
+class _SideRow(Protocol):
+    old_lineno: int | None
+    new_lineno: int | None
+    text: str
+    tag: str
 
 
 def write_report_html(
@@ -223,10 +231,7 @@ def _snippet_html(
         out.append("<div class=\"snippet-commentary placeholder\">Snippet commentary pending.</div>")
     out.append("<table class=\"sdiff\"><colgroup><col class=\"lncol\"><col class=\"codecol\"><col class=\"lncol\"><col class=\"codecol\"></colgroup>")
     out.append("<tbody>")
-    row_count = max(len(old_rows), len(new_rows), 1)
-    for idx in range(row_count):
-        old = old_rows[idx] if idx < len(old_rows) else None
-        new = new_rows[idx] if idx < len(new_rows) else None
+    for old, new in _paired_rows(old_rows, new_rows):
         old_text = old.text if old else ""
         new_text = new.text if new else ""
         out.append(
@@ -239,6 +244,38 @@ def _snippet_html(
         )
     out.append("</tbody></table></section>")
     return "\n".join(out)
+
+
+def _paired_rows(old_rows: tuple[_SideRow, ...], new_rows: tuple[_SideRow, ...]) -> list[tuple[_SideRow | None, _SideRow | None]]:
+    if not old_rows and not new_rows:
+        return [(None, None)]
+    rows: list[tuple[_SideRow | None, _SideRow | None]] = []
+    old_index = 0
+    new_index = 0
+    while old_index < len(old_rows) or new_index < len(new_rows):
+        old = old_rows[old_index] if old_index < len(old_rows) else None
+        new = new_rows[new_index] if new_index < len(new_rows) else None
+        if old is None:
+            rows.append((None, new))
+            new_index += 1
+        elif new is None:
+            rows.append((old, None))
+            old_index += 1
+        elif old.tag == "equal" and new.tag == "equal":
+            rows.append((old, new))
+            old_index += 1
+            new_index += 1
+        elif old.tag == "equal":
+            rows.append((None, new))
+            new_index += 1
+        elif new.tag == "equal":
+            rows.append((old, None))
+            old_index += 1
+        else:
+            rows.append((old, new))
+            old_index += 1
+            new_index += 1
+    return rows
 
 
 def _highlight(filename: str, code: str, formatter: HtmlFormatter) -> str:

@@ -120,6 +120,42 @@ def test_diff_rows_do_not_render_extra_blank_lines(tmp_path: Path) -> None:
     assert "<td class=\"code insert\"><span" in html
 
 
+def test_inserted_lines_are_splayed_against_blank_old_rows(tmp_path: Path) -> None:
+    report = _report(tmp_path)
+    snippet = report.included_commits[0].file_changes[0].snippets[0]
+    row_snippet = DiffSnippet(
+        **{
+            **snippet.__dict__,
+            "old_rows": (
+                DiffRow(10, None, "before()", "equal"),
+                DiffRow(11, None, "after()", "equal"),
+            ),
+            "new_rows": (
+                DiffRow(None, 10, "before()", "equal"),
+                DiffRow(None, 11, "inserted_one()", "insert"),
+                DiffRow(None, 12, "inserted_two()", "insert"),
+                DiffRow(None, 13, "after()", "equal"),
+            ),
+        }
+    )
+    file_change = report.included_commits[0].file_changes[0]
+    commit = report.included_commits[0].with_file_changes(
+        (FileChange(**{**file_change.__dict__, "snippets": (row_snippet,)}),)
+    )
+    report = Report(**{**report.__dict__, "included_commits": (commit,)})
+
+    html = render_report_html(report, commentary_template=False, applied_order=None)
+
+    assert (
+        "<tr><td class=\"ln\">10</td><td class=\"code equal\">"
+        in html
+    )
+    assert html.count("<td class=\"code blank\"><span class=\"x\"></span></td><td class=\"ln\">11</td><td class=\"code insert\">") == 1
+    assert html.count("<td class=\"code blank\"><span class=\"x\"></span></td><td class=\"ln\">12</td><td class=\"code insert\">") == 1
+    assert "<td class=\"ln\">11</td><td class=\"code equal\">" in html
+    assert "<td class=\"ln\">13</td><td class=\"code equal\">" in html
+
+
 def test_writer_creates_click_through_commit_pages(tmp_path: Path) -> None:
     output = tmp_path / "report.html"
 
