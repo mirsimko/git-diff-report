@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from git_diff_report.llm_packet import AppliedOrder
-from git_diff_report.model import CommitRecord, DiffSnippet, FileChange, RepoSpec, Report
+from git_diff_report.model import CommitRecord, DiffRow, DiffSnippet, FileChange, RepoSpec, Report
 from git_diff_report.render_html import render_report_html
 
 
@@ -72,9 +72,13 @@ def test_html_is_self_contained_and_escapes_source(tmp_path: Path) -> None:
     assert "https://" not in html
     assert "<col class=\"lncol\">" in html
     assert "<span" in html
-    assert "&lt;script&gt;old&lt;/script&gt;" in html
+    assert "&lt;" in html
+    assert "&gt;" in html
     assert "<script>old</script>" not in html
     assert "<section id=\"overall-commentary\">" in html
+    assert ".sdiff .tok-" in html
+    assert "class=\"highlight\"" not in html
+    assert "<span class=\"raw\">" not in html
 
 
 def test_applied_commentary_is_inserted_by_id(tmp_path: Path) -> None:
@@ -90,3 +94,27 @@ def test_applied_commentary_is_inserted_by_id(tmp_path: Path) -> None:
     assert "<ul><li>Commit note</li></ul>" in html
     assert "<p>Snippet note</p>" in html
     assert "LLM-applied order" in html
+
+
+def test_diff_rows_do_not_render_extra_blank_lines(tmp_path: Path) -> None:
+    report = _report(tmp_path)
+    snippet = report.included_commits[0].file_changes[0].snippets[0]
+    row_snippet = DiffSnippet(
+        **{
+            **snippet.__dict__,
+            "old_rows": (DiffRow(1, None, "value = 1", "delete"),),
+            "new_rows": (DiffRow(None, 1, "value = 2", "insert"),),
+        }
+    )
+    file_change = report.included_commits[0].file_changes[0]
+    commit = report.included_commits[0].with_file_changes(
+        (FileChange(**{**file_change.__dict__, "snippets": (row_snippet,)}),)
+    )
+    report = Report(**{**report.__dict__, "included_commits": (commit,)})
+
+    html = render_report_html(report, commentary_template=False, applied_order=None)
+
+    assert "value = 1\n</td>" not in html
+    assert "value = 2\n</td>" not in html
+    assert "<td class=\"code delete\"><span" in html
+    assert "<td class=\"code insert\"><span" in html

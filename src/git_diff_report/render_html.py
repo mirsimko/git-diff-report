@@ -12,8 +12,8 @@ from .model import DiffSnippet, Report
 
 
 def render_report_html(report: Report, *, commentary_template: bool, applied_order: AppliedOrder | None) -> str:
-    formatter = HtmlFormatter(nowrap=True)
-    css = formatter.get_style_defs(".highlight")
+    formatter = HtmlFormatter(nowrap=True, classprefix="tok-")
+    css = formatter.get_style_defs(".sdiff")
     body = [
         "<!doctype html>",
         "<html><head><meta charset=\"utf-8\">",
@@ -94,9 +94,9 @@ def _snippet_html(
         out.append(
             "<tr>"
             f"<td class=\"ln\">{'' if old is None or old.old_lineno is None else old.old_lineno}</td>"
-            f"<td class=\"code {html.escape(old.tag if old else 'blank')}\"><span class=\"raw\">{html.escape(old_text)}</span>{_highlight(snippet.file_path, old_text, formatter)}</td>"
+            f"<td class=\"code {html.escape(old.tag if old else 'blank')}\">{_highlight(snippet.file_path, old_text, formatter)}</td>"
             f"<td class=\"ln\">{'' if new is None or new.new_lineno is None else new.new_lineno}</td>"
-            f"<td class=\"code {html.escape(new.tag if new else 'blank')}\"><span class=\"raw\">{html.escape(new_text)}</span>{_highlight(snippet.file_path, new_text, formatter)}</td>"
+            f"<td class=\"code {html.escape(new.tag if new else 'blank')}\">{_highlight(snippet.file_path, new_text, formatter)}</td>"
             "</tr>"
         )
     out.append("</tbody></table></section>")
@@ -108,7 +108,7 @@ def _highlight(filename: str, code: str, formatter: HtmlFormatter) -> str:
         lexer = get_lexer_for_filename(filename, stripnl=False)
     except ClassNotFound:
         lexer = TextLexer(stripnl=False)
-    rendered = highlight(code, lexer, formatter)
+    rendered = highlight(code, lexer, formatter).rstrip("\n")
     if "<span" not in rendered:
         return f"<span class=\"x\">{rendered}</span>"
     return rendered
@@ -123,13 +123,12 @@ def _base_css() -> str:
 body { font-family: system-ui, sans-serif; margin: 24px; color: #222; }
 .commit-section { border-top: 1px solid #bbb; padding-top: 16px; margin-top: 24px; }
 .placeholder { color: #666; font-style: italic; }
-.sdiff { width: 100%; table-layout: fixed; border-collapse: collapse; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.sdiff { width: 100%; table-layout: fixed; border-collapse: collapse; border-spacing: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.35; }
 .sdiff col.lncol { width: 42px; }
 .sdiff col.codecol { width: calc((100% - 84px) / 2); }
-.sdiff td { vertical-align: top; border-top: 1px solid #eee; }
-.ln { color: #777; text-align: right; padding-right: 8px; user-select: none; }
+.sdiff td { vertical-align: top; border-top: 1px solid #eee; height: 1.35em; }
+.ln { color: #777; text-align: right; padding: 0 8px 0 0; user-select: none; white-space: nowrap; }
 .code { white-space: pre-wrap; overflow-wrap: anywhere; padding: 0 8px; }
-.raw { display: none; }
 .delete { background: #ffecec; }
 .insert { background: #eaffea; }
 .blank { background: #f8f8f8; }
