@@ -1,11 +1,12 @@
 Follow `docs/plan-git-diff-report-python-cli-codex-skill.md` as the product contract unless a newer issue or user instruction supersedes it.
 
+## Commit messages
+
+Keep the messages concise and to the point. Ideally one line. Don't be afraid to sacrifice grammar on the altar of conciseness.
+
 ## Project Structure
 
 - `pyproject.toml` defines the package, build backend, Python requirement, and `git-diff-report` console script.
-- `src/git_diff_report/` contains the Python package. Current modules include `cli.py`, `config.py`, `git_ops.py`, `llm_packet.py`, `model.py`, `render_html.py`, and `snippet.py`.
-- `examples/` contains TOML configs, including `examples/example.toml`.
-- `skill/git-diff-report/` contains the Codex skill package. Keep it aligned with the CLI behavior.
 
 ## Build And Test Commands
 
