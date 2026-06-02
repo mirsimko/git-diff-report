@@ -4,7 +4,7 @@ Follow `docs/plan-git-diff-report-python-cli-codex-skill.md` as the product cont
 
 - `pyproject.toml` defines the package, build backend, Python requirement, and `git-diff-report` console script.
 - `src/git_diff_report/` contains the Python package. Current modules include `cli.py`, `config.py`, `git_ops.py`, `llm_packet.py`, `model.py`, `render_html.py`, and `snippet.py`.
-- `examples/` contains TOML configs, including `examples/ai3d-lanefinder.toml`.
+- `examples/` contains TOML configs, including `examples/example.toml`.
 - `skill/git-diff-report/` contains the Codex skill package. Keep it aligned with the CLI behavior.
 
 ## Build And Test Commands
@@ -21,7 +21,7 @@ Typical report generation workflow:
 
 ```bash
 uv run --extra dev git-diff-report render \
-  --config examples/ai3d-lanefinder.toml \
+  --config examples/example.toml \
   --since "2026-05-11 00:00" \
   --output /tmp/report.html \
   --commentary-template \
@@ -32,7 +32,7 @@ Apply Codex-authored ordering and commentary with:
 
 ```bash
 uv run --extra dev git-diff-report render \
-  --config examples/ai3d-lanefinder.toml \
+  --config examples/example.toml \
   --since "2026-05-11 00:00" \
   --output /tmp/report.html \
   --apply-order /tmp/report.order.json

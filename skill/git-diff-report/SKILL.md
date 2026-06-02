@@ -22,7 +22,7 @@ Use this skill when the user asks for a report of local Git changes across one o
 
 ```bash
 uv run --extra dev git-diff-report render \
-  --config examples/ai3d-lanefinder.toml \
+  --config examples/example.toml \
   --since "2026-05-11 00:00" \
   --output /tmp/report.html \
   --commentary-template \
@@ -31,7 +31,7 @@ uv run --extra dev git-diff-report render \
 
 ```bash
 uv run --extra dev git-diff-report render \
-  --config examples/ai3d-lanefinder.toml \
+  --config examples/example.toml \
   --since "2026-05-11 00:00" \
   --output /tmp/report.html \
   --apply-order /tmp/report.order.json

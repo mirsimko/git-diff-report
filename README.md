@@ -28,23 +28,23 @@ With a config file:
 
 ```bash
 uv run --extra dev git-diff-report render \
-  --config examples/ai3d-lanefinder.toml \
+  --config examples/example.toml \
   --since "2026-05-11 00:00" \
   --author "Simon Sefcik" \
   --include-nonmatching-authors \
-  --output /tmp/ai3d-report.html \
+  --output /tmp/report.html \
   --commentary-template \
-  --llm-packet /tmp/ai3d-report.llm.json
+  --llm-packet /tmp/report.llm.json
 ```
 
 Apply Codex-authored ordering and commentary:
 
 ```bash
 uv run --extra dev git-diff-report render \
-  --config examples/ai3d-lanefinder.toml \
+  --config examples/example.toml \
   --since "2026-05-11 00:00" \
-  --output /tmp/ai3d-report.html \
-  --apply-order /tmp/ai3d-report.order.json
+  --output /tmp/report.html \
+  --apply-order /tmp/report.order.json
 ```
 
 ## Responsibilities

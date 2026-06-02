@@ -1,0 +1,48 @@
+title = "Example Git Diff Report"
+repo_root = "/path/to/repos"
+default_since = "monday 00:00"
+remotes_only = true
+fetch = true
+fetch_tags = true
+context_lines = 4
+max_rendered_lines_per_file = 5000
+
+ignore_subject_regex = [
+  "t3 checkpoint",
+]
+
+[[repos]]
+name = "MyApp"
+path = "myorg.mainapp"
+
+[[repos]]
+name = "Step 1 ingest"
+path = "myorg.pipeline.ingest"
+
+[[repos]]
+name = "Step 2 transform"
+path = "myorg.pipeline.transform"
+
+[[repos]]
+name = "Step 3 segment"
+path = "myorg.pipeline.segment"
+
+[[repos]]
+name = "Step 4 filter surface"
+path = "myorg.pipeline.filter-surface"
+
+[[repos]]
+name = "Step 5 filter intensity"
+path = "myorg.pipeline.filter-intensity"
+
+[[repos]]
+name = "Step 6 filter clusters"
+path = "myorg.pipeline.filter-clusters"
+
+[[repos]]
+name = "Step 7 model"
+path = "myorg.pipeline.model"
+
+[[repos]]
+name = "Orchestrator"
+path = "myorg.pipeline.orchestrator"

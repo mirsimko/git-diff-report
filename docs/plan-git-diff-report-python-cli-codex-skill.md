@@ -17,7 +17,7 @@ The repo will provide:
 
 The CLI will own facts and rendering. The LLM will own interpretation and ordering decisions, while preserving exact Git metadata.
 
-Printing Press is installed at `/home/miro/go/bin/printing-press`, but v1 should not use it. It is better suited for generating Go/Cobra-style API CLIs. This tool’s core is local Git subprocess work, `difflib`, and Pygments HTML rendering, so Python is the more direct fit. Printing Press can remain a future option if we later want a generated Go/MCP CLI surface.
+Printing Press is installed at `~/go/bin/printing-press`, but v1 should not use it. It is better suited for generating Go/Cobra-style API CLIs. This tool’s core is local Git subprocess work, `difflib`, and Pygments HTML rendering, so Python is the more direct fit. Printing Press can remain a future option if we later want a generated Go/MCP CLI surface.
 
 ## Goals
 
@@ -25,7 +25,7 @@ Printing Press is installed at `/home/miro/go/bin/printing-press`, but v1 should
 - Keep the deterministic parts testable and independent from any LLM.
 - Let the LLM reorder both commits and individual diff snippets by importance.
 - Produce one offline HTML file with side-by-side syntax-highlighted diffs.
-- Work across arbitrary local Git repos, not only LaneFinder.
+- Work across arbitrary local Git repos, not only MyApp.
 - Support config-file driven repo sets plus ad hoc CLI paths.
 - Report fetch/tag warnings explicitly.
 
@@ -63,7 +63,7 @@ Printing Press is installed at `/home/miro/go/bin/printing-press`, but v1 should
 │   ├── test_render_json.py
 │   └── test_ranking.py
 ├── examples/
-│   └── ai3d-lanefinder.toml
+│   └── example.toml
 └── skill/
     └── git-diff-report/
         ├── SKILL.md
@@ -107,7 +107,7 @@ Primary command:
 
 ```bash
 git-diff-report render \
-  --config examples/ai3d-lanefinder.toml \
+  --config examples/example.toml \
   --since "2026-05-11 00:00" \
   --output /tmp/report.html
 ```
@@ -144,11 +144,11 @@ t3 checkpoint
 
 ## Config File Format
 
-Example `examples/ai3d-lanefinder.toml`:
+Example `examples/example.toml`:
 
 ```toml
-title = "AI3D Git Diff Report"
-repo_root = "/home/miro/dev"
+title = "Example Git Diff Report"
+repo_root = "/path/to/repos"
 default_since = "monday 00:00"
 remotes_only = true
 fetch = true
@@ -161,40 +161,40 @@ ignore_subject_regex = [
 ]
 
 [[repos]]
-name = "LaneFinder"
-path = "3dai.lanefinder"
+name = "MyApp"
+path = "myorg.mainapp"
 
 [[repos]]
-name = "Step 1 trajectorydetect"
-path = "3dai.iolabs.pointcloud.trajectorydetect"
+name = "Step 1 ingest"
+path = "myorg.pipeline.ingest"
 
 [[repos]]
-name = "Step 2 trajectoryfilter"
-path = "3dai.iolabs.pointcloud.trajectoryfilter"
+name = "Step 2 transform"
+path = "myorg.pipeline.transform"
 
 [[repos]]
-name = "Step 3 segmentationtrajectory"
-path = "3dai.iolabs.pointcloud.segmentationtrajectory"
+name = "Step 3 segment"
+path = "myorg.pipeline.segment"
 
 [[repos]]
-name = "Step 4 filteringsurface"
-path = "3dai.iolabs.pointcloud.filteringsurface"
+name = "Step 4 filter surface"
+path = "myorg.pipeline.filter-surface"
 
 [[repos]]
-name = "Step 5 filteringintensity"
-path = "3dai.iolabs.pointcloud.filteringintensity"
+name = "Step 5 filter intensity"
+path = "myorg.pipeline.filter-intensity"
 
 [[repos]]
-name = "Step 6 filteringclusters"
-path = "3dai.iolabs.pointcloud.filteringclusters"
+name = "Step 6 filter clusters"
+path = "myorg.pipeline.filter-clusters"
 
 [[repos]]
-name = "Step 7 modellinglines"
-path = "3dai.iolabs.pointcloud.modellinglines"
+name = "Step 7 model"
+path = "myorg.pipeline.model"
 
 [[repos]]
 name = "Orchestrator"
-path = "3dai.iolabs.orchestrator"
+path = "myorg.pipeline.orchestrator"
 ```
 
 ## Data Model
@@ -335,11 +335,11 @@ Create a standalone repo at:
 
 The repo will provide a deterministic Python CLI for collecting Git changes across multiple local repos and rendering a self-contained HTML report. A Codex skill will sit on top of the CLI and handle the interpretive layer: ranking commits and individual diff snippets by importance, writing the overall summary, and adding commentary.
 
-Printing Press is installed at `/home/miro/go/bin/printing-press`, but v1 should not use it as the implementation path. It is more useful for generated Go/Cobra/API-style CLIs. This tool is better served by Python because it needs local Git subprocess handling, `difflib`, Pygments, filesystem path handling, and fast fixture-based tests.
+Printing Press is installed at `~/go/bin/printing-press`, but v1 should not use it as the implementation path. It is more useful for generated Go/Cobra/API-style CLIs. This tool is better served by Python because it needs local Git subprocess handling, `difflib`, Pygments, filesystem path handling, and fast fixture-based tests.
 
 ## Goals
 
-- Make this report repeatable without ad hoc scripts in LaneFinder.
+- Make this report repeatable without ad hoc scripts in MyApp.
 - Keep Git extraction and HTML rendering deterministic.
 - Let the LLM order commits and diff snippets by importance.
 - Let the LLM write commentary, but prevent it from inventing Git facts.
@@ -380,7 +380,7 @@ Printing Press is installed at `/home/miro/go/bin/printing-press`, but v1 should
 │   ├── test_render_html.py
 │   └── test_snippet.py
 ├── examples/
-│   └── ai3d-lanefinder.toml
+│   └── example.toml
 └── skill/git-diff-report/
     ├── SKILL.md
     ├── agents/openai.yaml
@@ -417,7 +417,7 @@ Primary command:
 
 ```bash
 git-diff-report render \
-  --config examples/ai3d-lanefinder.toml \
+  --config examples/example.toml \
   --since "2026-05-11 00:00" \
   --output /tmp/report.html \
   --commentary-template \
@@ -451,11 +451,11 @@ Options:
 
 ## Config Format
 
-`examples/ai3d-lanefinder.toml`:
+`examples/example.toml`:
 
 ```toml
-title = "AI3D Git Diff Report"
-repo_root = "/home/miro/dev"
+title = "Example Git Diff Report"
+repo_root = "/path/to/repos"
 default_since = "monday 00:00"
 remotes_only = true
 fetch = true
@@ -468,40 +468,40 @@ ignore_subject_regex = [
 ]
 
 [[repos]]
-name = "LaneFinder"
-path = "3dai.lanefinder"
+name = "MyApp"
+path = "myorg.mainapp"
 
 [[repos]]
-name = "Step 1 trajectorydetect"
-path = "3dai.iolabs.pointcloud.trajectorydetect"
+name = "Step 1 ingest"
+path = "myorg.pipeline.ingest"
 
 [[repos]]
-name = "Step 2 trajectoryfilter"
-path = "3dai.iolabs.pointcloud.trajectoryfilter"
+name = "Step 2 transform"
+path = "myorg.pipeline.transform"
 
 [[repos]]
-name = "Step 3 segmentationtrajectory"
-path = "3dai.iolabs.pointcloud.segmentationtrajectory"
+name = "Step 3 segment"
+path = "myorg.pipeline.segment"
 
 [[repos]]
-name = "Step 4 filteringsurface"
-path = "3dai.iolabs.pointcloud.filteringsurface"
+name = "Step 4 filter surface"
+path = "myorg.pipeline.filter-surface"
 
 [[repos]]
-name = "Step 5 filteringintensity"
-path = "3dai.iolabs.pointcloud.filteringintensity"
+name = "Step 5 filter intensity"
+path = "myorg.pipeline.filter-intensity"
 
 [[repos]]
-name = "Step 6 filteringclusters"
-path = "3dai.iolabs.pointcloud.filteringclusters"
+name = "Step 6 filter clusters"
+path = "myorg.pipeline.filter-clusters"
 
 [[repos]]
-name = "Step 7 modellinglines"
-path = "3dai.iolabs.pointcloud.modellinglines"
+name = "Step 7 model"
+path = "myorg.pipeline.model"
 
 [[repos]]
 name = "Orchestrator"
-path = "3dai.iolabs.orchestrator"
+path = "myorg.pipeline.orchestrator"
 ```
 
 ## Data Model
@@ -637,7 +637,7 @@ Then the CLI can re-render with:
 
 ```bash
 git-diff-report render \
-  --config examples/ai3d-lanefinder.toml \
+  --config examples/example.toml \
   --since "2026-05-11 00:00" \
   --output /tmp/report.html \
   --apply-order /tmp/report.order.json
@@ -861,17 +861,17 @@ uv run git-diff-report render \
   --llm-packet /tmp/report.llm.json
 ```
 
-AI3D-style local smoke:
+Example local smoke:
 
 ```bash
 uv run git-diff-report render \
-  --config examples/ai3d-lanefinder.toml \
+  --config examples/example.toml \
   --since "2026-05-11 00:00" \
   --author "Simon Sefcik" \
   --include-nonmatching-authors \
-  --output /tmp/ai3d-report.html \
+  --output /tmp/report.html \
   --commentary-template \
-  --llm-packet /tmp/ai3d-report.llm.json
+  --llm-packet /tmp/report.llm.json
 ```
 
 Expected:
@@ -897,11 +897,11 @@ Expected:
 10. Implement order/commentary JSON validator.
 11. Implement `--apply-order`.
 12. Add tests.
-13. Add AI3D example config.
+13. Add example config.
 14. Add Codex skill files.
 15. Run tests.
 16. Run fixture smoke.
-17. Run AI3D smoke to `/tmp`.
+17. Run example smoke to `/tmp`.
 18. Review generated HTML.
 
 ## Public Interfaces
